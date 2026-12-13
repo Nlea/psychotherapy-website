@@ -1,4 +1,9 @@
 ---
+import { getLang, sectionIds, useTranslations } from '../../i18n/ui';
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
 interface Props {
   eyebrow?: string;
   title: string;
@@ -27,7 +32,7 @@ const {
 const phoneHref = `tel:${phoneDisplay.replace(/[^\d+]/g, '')}`;
 ---
 
-<section class="contact" id="kontakt">
+<section class="contact" id={sectionIds[lang].contact}>
   <div class="container">
     <div class="contact-standalone">
       {eyebrow && <p class="eyebrow">{eyebrow}</p>}
@@ -52,7 +57,7 @@ const phoneHref = `tel:${phoneDisplay.replace(/[^\d+]/g, '')}`;
           <a
             href={`mailto:${email}`}
             class="contact-icon"
-            aria-label="E-Mail senden"
+            aria-label={t('contact.emailAria')}
           >
             <svg
               viewBox="0 0 24 24"
@@ -67,12 +72,16 @@ const phoneHref = `tel:${phoneDisplay.replace(/[^\d+]/g, '')}`;
             </svg>
           </a>
           <div>
-            <p class="contact-label">E-Mail</p>
+            <p class="contact-label">{t('contact.email')}</p>
             <a href={`mailto:${email}`} class="contact-value">{email}</a>
           </div>
         </div>
         <div class="contact-item">
-          <a href={phoneHref} class="contact-icon" aria-label="Anrufen">
+          <a
+            href={phoneHref}
+            class="contact-icon"
+            aria-label={t('contact.phoneAria')}
+          >
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -87,7 +96,7 @@ const phoneHref = `tel:${phoneDisplay.replace(/[^\d+]/g, '')}`;
             </svg>
           </a>
           <div>
-            <p class="contact-label">Telefon</p>
+            <p class="contact-label">{t('contact.phone')}</p>
             <a href={phoneHref} class="contact-value"
               ><!--sse-->{phoneDisplay}<!--/sse--></a
             >
@@ -101,7 +110,7 @@ const phoneHref = `tel:${phoneDisplay.replace(/[^\d+]/g, '')}`;
                 target="_blank"
                 rel="noopener noreferrer"
                 class="contact-icon"
-                aria-label="Adresse auf Karte öffnen"
+                aria-label={t('contact.addressAria')}
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -132,7 +141,7 @@ const phoneHref = `tel:${phoneDisplay.replace(/[^\d+]/g, '')}`;
             )
           }
           <div>
-            <p class="contact-label">Adresse</p>
+            <p class="contact-label">{t('contact.address')}</p>
             {
               addressLink ? (
                 <a

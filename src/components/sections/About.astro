@@ -1,6 +1,16 @@
 ---
 import { Image } from 'astro:assets';
 import aboutPhoto from '../../assets/profilePic.jpg';
+import {
+  getLang,
+  localizePath,
+  sectionIds,
+  useTranslations,
+} from '../../i18n/ui';
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
 interface Props {
   ctaText?: string;
   ctaHref?: string;
@@ -12,8 +22,8 @@ interface Props {
 }
 
 const {
-  ctaText = 'Vollständige Vita',
-  ctaHref = '/vita',
+  ctaText = t('about.vitaCta'),
+  ctaHref = localizePath('/vita', lang),
   aboutHeading,
   aboutDescription,
   aboutPoints,
@@ -22,17 +32,17 @@ const {
 } = Astro.props;
 ---
 
-<section class="about" id="ueber-mich">
+<section class="about" id={sectionIds[lang].about}>
   <div class="container">
     <div class="about-intro">
-      <p class="eyebrow">Über mich</p>
+      <p class="eyebrow">{t('about.eyebrow')}</p>
       <h2>{aboutHeading}</h2>
       <p>{aboutDescription}</p>
     </div>
     <div class="about-grid">
       <div class="about-photo">
         <div class="about-photo-inner">
-          <Image src={aboutPhoto} alt="Portrait" width={800} height={800} />
+          <Image src={aboutPhoto} alt={t('about.photoAlt')} width={800} height={800} />
         </div>
       </div>
       <div class="about-points">
@@ -50,7 +60,7 @@ const {
     <!-- Qualifications -->
     <div class="qual-grid">
       <div>
-        <h3 class="qual-title">Ausbildung</h3>
+        <h3 class="qual-title">{t('about.education')}</h3>
         <hr class="qual-rule" />
         {
           aboutEducationList.map((entry) => (
@@ -66,7 +76,7 @@ const {
         </a>
       </div>
       <div>
-        <h3 class="qual-title">Fortbildungen</h3>
+        <h3 class="qual-title">{t('about.training')}</h3>
         <hr class="qual-rule" />
         <ul class="qual-list">
           {aboutTrainingList.map((item) => <li>{item}</li>)}

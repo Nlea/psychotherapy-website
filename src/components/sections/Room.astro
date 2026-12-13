@@ -1,14 +1,18 @@
 ---
 import { Image } from 'astro:assets';
 import praxisPhoto from '../../assets/praxis.jpg';
+import { getLang, sectionIds, useTranslations } from '../../i18n/ui';
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
 ---
 
-<section class="room" id="praxis">
+<section class="room" id={sectionIds[lang].room}>
   <div class="container">
     <div class="praxis-photo">
       <Image
         src={praxisPhoto}
-        alt="Therapieraum der Praxis Dr. Manuel Mennig in Berlin"
+        alt={t('room.alt')}
         width={800}
       />
     </div>

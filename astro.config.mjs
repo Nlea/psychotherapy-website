@@ -7,14 +7,29 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://manuelmennig.de',
+  site: 'https://www.manuelmennig.de',
   adapter: cloudflare({
     imageService: 'passthrough',
   }),
 
+  i18n: {
+    defaultLocale: 'de',
+    locales: ['de', 'en'],
+    routing: {
+      prefixDefaultLocale: false,
+    },
+  },
+
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/impressum') && !page.includes('/datenschutz'),
+      i18n: {
+        defaultLocale: 'de',
+        locales: {
+          de: 'de-DE',
+          en: 'en',
+        },
+      },
     }),
   ],
 });

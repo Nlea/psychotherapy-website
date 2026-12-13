@@ -1,4 +1,8 @@
 ---
+import { getLang, sectionIds } from '../../i18n/ui';
+
+const lang = getLang(Astro.currentLocale);
+
 interface Props {
   process: {
     eyebrow: string;
@@ -16,7 +20,7 @@ interface Props {
 const { process, costs } = Astro.props;
 ---
 
-<section class="process-cost" id="ablauf-kosten">
+<section class="process-cost" id={sectionIds[lang].processCost}>
   <div class="container">
     <div class="process-grid">
       <!-- Linke Spalte: Ablauf -->

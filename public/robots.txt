@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /impressum
 Disallow: /datenschutz
 
-Sitemap: https://manuelmennig.de/sitemap-index.xml
+Sitemap: https://www.manuelmennig.de/sitemap-index.xml

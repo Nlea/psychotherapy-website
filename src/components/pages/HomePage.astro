@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../sections/Hero.astro';
+import Quote from '../sections/Quote.astro';
+import About from '../sections/About.astro';
+import Services from '../sections/Services.astro';
+import Contact from '../sections/Contact.astro';
+import ProcessCost from '../sections/ProcessCost.astro';
+import Approach from '../sections/Approach.astro';
+import Room from '../sections/Room.astro';
+import { content } from '../../i18n/content';
+import { getLang } from '../../i18n/ui';
+
+const lang = getLang(Astro.currentLocale);
+const home = content[lang].home;
+---
+
+<BaseLayout title={home.meta.title} description={home.meta.description}>
+  <Hero {...home.hero} />
+  <Quote {...home.quote} />
+  <About {...home.about} />
+  <Approach {...home.approach} />
+  <Services {...home.services} />
+  <ProcessCost {...home.processCost} />
+  <Contact {...home.contact} />
+  <Room />
+</BaseLayout>
