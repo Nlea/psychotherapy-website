@@ -18,11 +18,12 @@ interface Props {
   coaching: {
     label: string;
     title: string;
-    description: string;
-    items: {
-      title: string;
-      content: string;
-    }[];
+    paragraphs: string[];
+  };
+  adhs: {
+    label: string;
+    title: string;
+    paragraphs: string[];
   };
   seminare: {
     label: string;
@@ -33,7 +34,8 @@ interface Props {
   };
 }
 
-const { eyebrow, title, psychotherapie, coaching, seminare } = Astro.props;
+const { eyebrow, title, psychotherapie, coaching, adhs, seminare } =
+  Astro.props;
 ---
 
 <section class="section section-services" id="angebote">
@@ -42,8 +44,8 @@ const { eyebrow, title, psychotherapie, coaching, seminare } = Astro.props;
     <h2>{title}</h2>
 
     <div class="bento-grid">
-      <!-- Psychotherapie -->
-      <div class="bento-card bento-card--large">
+      <!-- Psychotherapie (volle Breite) -->
+      <div class="bento-card bento-card--wide">
         <p class="eyebrow card-eyebrow">{psychotherapie.label}</p>
         <h3 class="card-title">{psychotherapie.title}</h3>
         <p class="card-text">{psychotherapie.description}</p>
@@ -54,7 +56,11 @@ const { eyebrow, title, psychotherapie, coaching, seminare } = Astro.props;
                 class={`subsection ${index > 0 ? 'subsection-secondary' : ''}`}
               >
                 <h4>{sub.title}</h4>
-                <p>{sub.text}</p>
+                <div class="subsection-text">
+                  {sub.text.split('\n\n').map((paragraph) => (
+                    <p>{paragraph}</p>
+                  ))}
+                </div>
                 {sub.note && (
                   <p
                     class={`subsection-note ${
@@ -74,32 +80,34 @@ const { eyebrow, title, psychotherapie, coaching, seminare } = Astro.props;
           }
         </div>
       </div>
-      <!-- Coaching -->
-      <div class="bento-card bento-card--small">
-        <p class="eyebrow card-eyebrow">{coaching.label}</p>
-        <h3 class="card-title">{coaching.title}</h3>
-        <p>{coaching.description}</p>
-        <div class="accordion">
-          {
-            coaching.items.map((item) => (
-              <div class="accordion-item">
-                <button class="accordion-btn" aria-expanded="false">
-                  {item.title}
-                  <span class="accordion-icon">+</span>
-                </button>
-                <div class="accordion-body">
-                  <p>{item.content}</p>
-                </div>
-              </div>
-            ))
-          }
+
+      <!-- ADHS Diagnostik (50%) -->
+      <div class="bento-card">
+        <p class="eyebrow card-eyebrow">{adhs.label}</p>
+        <h3 class="card-title">{adhs.title}</h3>
+        <div class="prose">
+          {adhs.paragraphs.map((p) => <p set:html={p} />)}
         </div>
       </div>
-      <!-- Seminare -->
-      <div class="bento-card bento-card--small-secondary">
-        <p class="eyebrow card-eyebrow">{seminare.label}</p>
-        <h3 class="card-title">{seminare.title}</h3>
-        <p>{seminare.description}</p>
+
+      <!-- Coaching (50%) -->
+      <div class="bento-card">
+        <p class="eyebrow card-eyebrow">{coaching.label}</p>
+        <h3 class="card-title">{coaching.title}</h3>
+        <div class="prose">
+          {coaching.paragraphs.map((p) => <p set:html={p} />)}
+        </div>
+      </div>
+
+      <!-- Seminare (volle Breite kompakt) -->
+      <div
+        class="bento-card bento-card--wide bento-card--tinted bento-card--banner"
+      >
+        <div class="banner-content">
+          <p class="eyebrow card-eyebrow">{seminare.label}</p>
+          <h3 class="card-title">{seminare.title}</h3>
+          <p>{seminare.description}</p>
+        </div>
         <a href={seminare.ctaHref} class="cta-link">
           {seminare.ctaText}
           <span>→</span>
@@ -115,10 +123,14 @@ const { eyebrow, title, psychotherapie, coaching, seminare } = Astro.props;
     display: grid;
     gap: var(--sp-6);
   }
+
   @media (min-width: 768px) {
     .bento-grid {
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: auto auto;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .bento-card--wide {
+      grid-column: 1 / -1;
     }
   }
 
@@ -128,6 +140,8 @@ const { eyebrow, title, psychotherapie, coaching, seminare } = Astro.props;
     background-color: var(--card);
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   @media (min-width: 768px) {
@@ -136,26 +150,39 @@ const { eyebrow, title, psychotherapie, coaching, seminare } = Astro.props;
     }
   }
 
-  .bento-card--large {
-    grid-column: span 1;
-    grid-row: span 1;
+  .bento-card--tinted {
+    background-color: var(--secondary);
   }
 
   @media (min-width: 768px) {
-    .bento-card--large {
-      grid-column: span 2;
-      grid-row: span 2;
+    .bento-card--banner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-8);
+    }
+
+    .bento-card--banner .card-title {
+      margin-bottom: var(--sp-2);
+    }
+
+    .bento-card--banner .cta-link {
+      margin-top: 0;
+      flex-shrink: 0;
     }
   }
 
-  .bento-card--small-secondary {
-    background-color: var(--secondary);
+  .bento-card .prose :global(strong) {
+    font-weight: 500;
+    color: var(--foreground);
   }
+
   .card-text {
     margin-bottom: var(--sp-6);
-    border-bottom: 2px solid var(--border);
+    border-bottom: 1px solid var(--border);
     padding-bottom: var(--sp-6);
   }
+
   .subsection {
     padding-top: var(--sp-4);
     margin-bottom: var(--sp-6);
@@ -163,6 +190,10 @@ const { eyebrow, title, psychotherapie, coaching, seminare } = Astro.props;
 
   .subsection-secondary {
     border-top: 1px solid var(--border);
+  }
+
+  .subsection-text p + p {
+    margin-top: var(--sp-4);
   }
 
   .subsection:last-child {
@@ -227,10 +258,5 @@ const { eyebrow, title, psychotherapie, coaching, seminare } = Astro.props;
   }
   .card-title {
     margin-bottom: var(--sp-4);
-  }
-
-  /* Accordion (base styles in global.css) */
-  .accordion {
-    margin-top: auto;
   }
 </style>
