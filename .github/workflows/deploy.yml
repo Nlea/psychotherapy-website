@@ -2,11 +2,11 @@ name: Deploy to Cloudflare
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
 
 concurrency:
-  group: deploy
-  cancel-in-progress: false
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   deploy:
@@ -23,7 +23,43 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm build
-      - run: pnpm exec wrangler deploy
+
+      - name: Deploy to Production (main)
+        if: github.ref == 'refs/heads/main'
+        run: pnpm exec wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Upload Branch Preview
+        if: github.ref != 'refs/heads/main'
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          # Ensure preview_urls: true is active on the Worker subdomain without deploying new production code
+          pnpm exec wrangler triggers deploy
+
+          ALIAS=$(printf '%s' "$BRANCH_NAME" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/-+/-/g; s/^-+//; s/-+$//' | cut -c1-40)
+          if [[ ! "$ALIAS" =~ ^[a-z] ]]; then
+            ALIAS="b-${ALIAS}"
+          fi
+
+          pnpm exec wrangler versions upload --preview-alias "$ALIAS" | tee upload.log
+
+          ALIAS_URL=$(sed -n 's/.*Version Preview Alias URL: \(https:\/\/[^[:space:]]*\).*/\1/p' upload.log | tail -n 1)
+          VERSION_URL=$(sed -n 's/.*Version Preview URL: \(https:\/\/[^[:space:]]*\).*/\1/p' upload.log | tail -n 1)
+
+          {
+            echo "### Cloudflare Preview Deployment"
+            if [[ -n "$ALIAS_URL" ]]; then
+              echo "- **Branch Preview URL:** $ALIAS_URL"
+            fi
+            if [[ -n "$VERSION_URL" && "$VERSION_URL" != "$ALIAS_URL" ]]; then
+              echo "- **Version URL:** $VERSION_URL"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
