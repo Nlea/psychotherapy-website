@@ -80,13 +80,10 @@ const servicesContent = {
       {
         title: 'Einzeltherapie',
         text: 'In der Einzeltherapie steht Ihre persönliche Geschichte im Mittelpunkt. Sie erhalten einen geschützten, diskreten Raum, um offen über belastende Themen zu sprechen. Auf Basis einer fundierten Diagnostik entwickeln wir gemeinsam Strategien, die exakt auf Ihre spezifischen Herausforderungen zugeschnitten sind. Ziel ist es, neue Perspektiven zu eröffnen und Ihre Handlungsfähigkeit im Alltag nachhaltig zu festigen.',
-        note: 'Derzeit keine Aufnahme möglich',
       },
       {
         title: 'Gruppentherapie',
         text: 'Gruppentherapie ist für viele Menschen zunächst keine attraktive Vorstellung. Persönliche Themen vor Fremden? Weniger Raum für das Eigene? Diese Vorbehalte sind verständlich — und erfahrungsgemäß wenig haltbar.\n\nWas die Forschung zeigt: Gruppentherapie ist bei einer Vielzahl psychischer Störungen genauso wirksam wie Einzeltherapie. Was sie darüber hinaus bietet, lässt sich im Einzelsetting nicht replizieren. In der Gruppe erleben Sie, dass andere Menschen mit ähnlichen Mustern kämpfen — das allein hat eine entlastende Wirkung, die keine therapeutische Technik ersetzen kann. Sie beobachten, wie andere mit Schwierigkeiten umgehen, und gewinnen dadurch Perspektiven auf das eigene Erleben, die im Einzelgespräch nicht entstehen. Soziale Muster — Rückzug, Anpassung, Überanpassung, Schwierigkeiten mit Nähe oder Abgrenzung — zeigen sich in der Gruppe direkt und können dort bearbeitet werden, wo sie entstehen: im Kontakt mit anderen Menschen. Und nicht zuletzt: anderen zuzuhören und zu helfen wirkt sich nachweislich positiv auf das eigene Befinden aus.\n\nDie Gruppe umfasst 3–9 Personen, wird sorgfältig zusammengestellt und von mir geleitet. Was besprochen wird, bleibt in der Gruppe.',
-        note: 'Derzeit gibt es freie Plätze in der Gruppentherapie.',
-        noteHighlight: true,
       },
     ],
   },
@@ -224,8 +221,16 @@ const approachContent = {
 
 const contactContent = {
   title: 'Kontakt',
-  introText:
-    'Am besten erreichen Sie mich per E-Mail. Für ein Erstgespräch können Sie auch die Terminservicestelle (116117) nutzen.',
+  introText: 'Am besten erreichen Sie mich per E-Mail.',
+  capacities: {
+    title: 'Aktuelle Kapazitäten',
+    items: [
+      '<strong>Gesetzlich Versicherte:</strong> Meine Plätze für Einzelpsychotherapie im Rahmen der gesetzlichen Krankenversicherung sind derzeit belegt. Termine für die psychotherapeutische Sprechstunde in meiner Praxis vergebe ich über die Terminservicestelle (Telefon 116117 oder <a href="https://www.116117.de" target="_blank" rel="noopener noreferrer">www.116117.de</a>).',
+      '<strong>Privatversicherte und Beihilfeberechtigte:</strong> Anfragen für eine Einzelpsychotherapie sind jederzeit willkommen.',
+      '<strong>Selbstzahler:</strong> Psychologische Beratung und Coaching können jederzeit angefragt werden. Auch Anfragen zur privat abzurechnenden ADHS-Diagnostik sind willkommen. Die jeweiligen Voraussetzungen und Kosten klären wir vorab.',
+      '<strong>Gruppentherapie:</strong> Voraussichtlich ab dem <strong>zweiten Quartal 2027</strong> plane ich ein neues Gruppentherapieangebot. Bei Interesse können Sie sich gerne schon jetzt per E-Mail melden.',
+    ],
+  },
   email: 'praxis@manuelmennig.de',
   phoneDisplay: '0151 – 537 893 26',
   address: 'Okerstr. 12, 12049 Berlin',
