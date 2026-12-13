@@ -9,7 +9,6 @@ interface Props {
     subsections: {
       title: string;
       text: string;
-      showKurzgruppen?: boolean;
       note?: string;
       noteHighlight?: boolean;
       ctaText?: string;
@@ -30,27 +29,6 @@ interface Props {
     title: string;
     paragraphs: string[];
   };
-  kurzgruppen: {
-    label: string;
-    title: string;
-    description: string;
-    items: {
-      title: string;
-      content: string;
-    }[];
-    format: string;
-  };
-  psychedelika: {
-    label: string;
-    title: string;
-    paragraphs: string[];
-    listTitle: string;
-    list: {
-      title: string;
-      text: string;
-    }[];
-    closing: string[];
-  };
   seminare: {
     label: string;
     title: string;
@@ -60,16 +38,8 @@ interface Props {
   };
 }
 
-const {
-  eyebrow,
-  title,
-  psychotherapie,
-  coaching,
-  adhs,
-  kurzgruppen,
-  psychedelika,
-  seminare,
-} = Astro.props;
+const { eyebrow, title, psychotherapie, coaching, adhs, seminare } =
+  Astro.props;
 ---
 
 <section class="section section-services" id="angebote">
@@ -95,34 +65,6 @@ const {
                     <p>{paragraph}</p>
                   ))}
                 </div>
-                {sub.showKurzgruppen && (
-                  <div class="group-shortcourses">
-                    <h5>{kurzgruppen.title}</h5>
-                    <p>{kurzgruppen.description}</p>
-                    <div class="accordion accordion--inline">
-                      {kurzgruppen.items.map((item) => (
-                        <div class="accordion-item">
-                          <button class="accordion-btn" aria-expanded="false">
-                            {item.title}
-                            <span class="accordion-icon">+</span>
-                          </button>
-                          <div class="accordion-body">
-                            <p>{item.content}</p>
-                          </div>
-                        </div>
-                      ))}
-                      <div class="accordion-item">
-                        <button class="accordion-btn" aria-expanded="false">
-                          Format
-                          <span class="accordion-icon">+</span>
-                        </button>
-                        <div class="accordion-body">
-                          <p>{kurzgruppen.format}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
                 {sub.note && (
                   <p
                     class={`subsection-note ${
@@ -179,29 +121,6 @@ const {
           <span>→</span>
         </a>
       </div>
-      <!-- Psychedelika-informierte Begleitung -->
-      <div class="bento-card bento-card--wide">
-        <p class="eyebrow card-eyebrow">{psychedelika.label}</p>
-        <h3 class="card-title">{psychedelika.title}</h3>
-        {psychedelika.paragraphs.map((p) => <p>{p}</p>)}
-        <p class="card-list-title">{psychedelika.listTitle}</p>
-        <div class="accordion accordion--inline">
-          {
-            psychedelika.list.map((item) => (
-              <div class="accordion-item">
-                <button class="accordion-btn" aria-expanded="false">
-                  {item.title}
-                  <span class="accordion-icon">+</span>
-                </button>
-                <div class="accordion-body">
-                  <p>{item.text}</p>
-                </div>
-              </div>
-            ))
-          }
-        </div>
-        {psychedelika.closing.map((p) => <p>{p}</p>)}
-      </div>
     </div>
   </div>
 </section>
@@ -251,28 +170,6 @@ const {
     background-color: var(--secondary);
   }
 
-  .group-shortcourses {
-    margin-top: var(--sp-6);
-    padding-top: var(--sp-4);
-    border-top: 1px solid var(--border);
-  }
-
-  .group-shortcourses h5 {
-    margin-bottom: var(--sp-3);
-    font-size: var(--text-lg);
-  }
-
-  .card-list-title {
-    margin-top: var(--sp-2);
-  }
-
-  .accordion.accordion--inline {
-    margin: var(--sp-3) 0 var(--sp-6);
-  }
-
-  .bento-card--wide {
-    grid-column: 1 / -1;
-  }
   .card-text {
     margin-bottom: var(--sp-6);
     border-bottom: 2px solid var(--border);
