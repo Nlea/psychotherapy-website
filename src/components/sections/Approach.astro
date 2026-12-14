@@ -1,4 +1,8 @@
 ---
+import { getLang, sectionIds } from '../../i18n/ui';
+
+const lang = getLang(Astro.currentLocale);
+
 interface Props {
   eyebrow: string;
   title: string;
@@ -25,7 +29,7 @@ interface Props {
 const { eyebrow, title, description, main, secondary } = Astro.props;
 ---
 
-<section class="approach" id="ansatz">
+<section class="approach" id={sectionIds[lang].approach}>
   <div class="container">
     <div class="approach-intro">
       <p class="eyebrow">{eyebrow}</p>

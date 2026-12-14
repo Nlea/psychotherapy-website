@@ -1,16 +1,22 @@
 ---
+import { getLang, localizePath, useTranslations } from '../../i18n/ui';
 
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+// Legal pages exist only in German; flag them as German on the English site.
+const legalHreflang = lang === 'de' ? undefined : 'de';
 ---
 
 <footer class="footer">
   <div class="footer-inner">
-    <a href="/" class="footer-brand">Dr. Manuel Mennig</a>
+    <a href={localizePath('/', lang)} class="footer-brand">Dr. Manuel Mennig</a
+    >
     <p class="footer-copy">
-      &copy; 2026 Dr. Manuel Mennig. Alle Rechte vorbehalten.
+      &copy; 2026 Dr. Manuel Mennig. {t('footer.rights')}
     </p>
     <div class="footer-links">
-      <a href="/impressum">Impressum</a>
-      <a href="/datenschutz">Datenschutz</a>
+      <a href="/impressum" hreflang={legalHreflang}>{t('footer.imprint')}</a>
+      <a href="/datenschutz" hreflang={legalHreflang}>{t('footer.privacy')}</a>
     </div>
   </div>
 </footer>

@@ -9,23 +9,58 @@ import '@fontsource/cormorant-garamond/400.css';
 import '@fontsource/cormorant-garamond/500.css';
 import '@fontsource/cormorant-garamond/600.css';
 import '../styles/global.css';
+import { content } from '../i18n/content';
+import {
+  defaultLang,
+  getLang,
+  hasTranslation,
+  languages,
+  localizePath,
+  stripLangPrefix,
+  type Lang,
+} from '../i18n/ui';
+
 interface Props {
   title: string;
   description?: string;
 }
 
-const {
-  title,
-  description = 'Praxis für Psychotherapie in Berlin-Neukölln – Dr. Manuel Mennig, Psychologischer Psychotherapeut. Kognitive Verhaltenstherapie, Einzel- & Gruppentherapie, ADHS-Diagnostik und Coaching.',
-} = Astro.props;
+const lang = getLang(Astro.currentLocale);
+
+const { title, description = content[lang].home.meta.description } =
+  Astro.props;
+
+const basePath = stripLangPrefix(Astro.url.pathname);
+const alternates = hasTranslation(basePath)
+  ? (Object.keys(languages) as Lang[]).map((l) => ({
+      lang: l,
+      href: new URL(localizePath(basePath, l), Astro.site).href,
+    }))
+  : [];
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
-<html lang="de">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    {
+      alternates.map((alt) => (
+        <link rel="alternate" hreflang={alt.lang} href={alt.href} />
+      ))
+    }
+    {
+      alternates.length > 0 && (
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={alternates.find((a) => a.lang === defaultLang)?.href}
+        />
+      )
+    }
   </head>
   <body>
     <Nav />

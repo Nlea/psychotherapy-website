@@ -1,4 +1,8 @@
 ---
+import { getLang, sectionIds } from '../../i18n/ui';
+
+const lang = getLang(Astro.currentLocale);
+
 interface Props {
   eyebrow: string;
   title: string;
@@ -38,7 +42,7 @@ const { eyebrow, title, psychotherapie, coaching, adhs, seminare } =
   Astro.props;
 ---
 
-<section class="section section-services" id="angebote">
+<section class="section section-services" id={sectionIds[lang].services}>
   <div class="container">
     <p class="eyebrow">{eyebrow}</p>
     <h2>{title}</h2>
