@@ -8,6 +8,7 @@
     "directory": "./dist",
   },
   "preview_urls": true,
+  "previews": {},
   "routes": [
     {
       "pattern": "www.manuelmennig.de",

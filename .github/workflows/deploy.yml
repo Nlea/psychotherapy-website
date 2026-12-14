@@ -3,14 +3,21 @@ name: Deploy to Cloudflare
 on:
   push:
     branches: ['**']
+  delete:
+  pull_request:
+    types: [closed]
 
-concurrency:
-  group: deploy-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+permissions:
+  contents: read
+  pull-requests: write
 
 jobs:
   deploy:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.ref == 'refs/heads/main' && 'deploy-main' || format('preview-{0}', github.ref_name) }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -31,12 +38,13 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Upload Branch Preview
+      - name: Create or Update Branch Preview
         if: github.ref != 'refs/heads/main'
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BRANCH_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
@@ -44,22 +52,68 @@ jobs:
           # Ensure preview_urls: true is active on the Worker subdomain without deploying new production code
           pnpm exec wrangler triggers deploy
 
-          ALIAS=$(printf '%s' "$BRANCH_NAME" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/-+/-/g; s/^-+//; s/-+$//' | cut -c1-40)
-          if [[ ! "$ALIAS" =~ ^[a-z] ]]; then
-            ALIAS="b-${ALIAS}"
-          fi
+          output=$(pnpm exec wrangler preview --name "$BRANCH_NAME" --json)
+          printf '%s\n' "$output"
 
-          pnpm exec wrangler versions upload --preview-alias "$ALIAS" | tee upload.log
-
-          ALIAS_URL=$(sed -n 's/.*Version Preview Alias URL: \(https:\/\/[^[:space:]]*\).*/\1/p' upload.log | tail -n 1)
-          VERSION_URL=$(sed -n 's/.*Version Preview URL: \(https:\/\/[^[:space:]]*\).*/\1/p' upload.log | tail -n 1)
+          PREVIEW_URL=$(printf '%s' "$output" | jq -r '.preview.urls[0] // empty')
+          DEPLOYMENT_URL=$(printf '%s' "$output" | jq -r '.deployment.urls[0] // empty')
 
           {
             echo "### Cloudflare Preview Deployment"
-            if [[ -n "$ALIAS_URL" ]]; then
-              echo "- **Branch Preview URL:** $ALIAS_URL"
+            if [[ -n "$PREVIEW_URL" ]]; then
+              echo "- **Branch Preview URL:** $PREVIEW_URL"
             fi
-            if [[ -n "$VERSION_URL" && "$VERSION_URL" != "$ALIAS_URL" ]]; then
-              echo "- **Version URL:** $VERSION_URL"
+            if [[ -n "$DEPLOYMENT_URL" && "$DEPLOYMENT_URL" != "$PREVIEW_URL" ]]; then
+              echo "- **Unique Deployment URL:** $DEPLOYMENT_URL"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ -n "$PREVIEW_URL" ]]; then
+            PR_NUMBER=$(gh pr list --head "$BRANCH_NAME" --state open --json number --jq '.[0].number // empty' || true)
+            if [[ -n "$PR_NUMBER" ]]; then
+              COMMENT_BODY=$(printf '### Cloudflare Preview Deployment\n- **Branch Preview URL:** %s' "$PREVIEW_URL")
+              if [[ -n "$DEPLOYMENT_URL" && "$DEPLOYMENT_URL" != "$PREVIEW_URL" ]]; then
+                COMMENT_BODY=$(printf '%s\n- **Unique Deployment URL:** %s' "$COMMENT_BODY" "$DEPLOYMENT_URL")
+              fi
+              gh pr comment "$PR_NUMBER" --edit-last --create-if-none --body "$COMMENT_BODY" || true
+            fi
+          fi
+
+  cleanup-preview:
+    if: >-
+      (github.event_name == 'delete' && github.event.ref_type == 'branch' && github.event.ref != 'main') ||
+      (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref != 'main')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: preview-${{ github.event_name == 'delete' && github.event.ref || github.head_ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Delete Branch Preview
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_NAME: ${{ github.event_name == 'delete' && github.event.ref || github.head_ref }}
+        run: |
+          set -o pipefail
+
+          if ! output=$(pnpm exec wrangler preview delete --name "$PREVIEW_NAME" --skip-confirmation 2>&1); then
+            printf '%s\n' "$output"
+            if printf '%s' "$output" | grep -qiE '10025|10222|not found'; then
+              echo "Preview '$PREVIEW_NAME' does not exist or was already deleted."
+            else
+              exit 1
+            fi
+          else
+            printf '%s\n' "$output"
+          fi
